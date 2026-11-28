@@ -22,6 +22,7 @@ route('/tag/:tag', page('tag'), { key: 'explore' });
 route('/sound/:id', page('sound'), { key: 'explore' });
 route('/video/:id', page('video'), { shell: 'video' });
 route('/upload', page('upload'), { auth: true, key: 'upload' });
+route('/create', page('camera'), { auth: true, key: 'upload', shell: 'camera' });
 route('/inbox', page('inbox'), { auth: true, key: 'inbox' });
 route('/messages', page('messages'), { auth: true, key: 'messages', shell: 'messages' });
 route('/messages/:id', page('messages'), { auth: true, key: 'messages', shell: 'messages' });
@@ -205,7 +206,7 @@ function renderTabbar() {
   const items = [
     { href: '/', key: 'foryou', label: 'Home', ic: 'home' },
     { href: '/explore', key: 'explore', label: 'Discover', ic: 'compass' },
-    { href: '/upload', key: 'upload', label: '', ic: 'plus', create: true },
+    { href: '/create', key: 'upload', label: '', ic: 'plus', create: true },
     { href: me ? '/inbox' : '/login', key: 'inbox', label: 'Inbox', ic: 'inbox', badge: 'notifications' },
     { href: me ? `/@${me.username}` : '/login', key: 'profile', label: 'Profile', ic: 'user' },
   ];

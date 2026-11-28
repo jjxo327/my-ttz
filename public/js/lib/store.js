@@ -37,7 +37,7 @@ export function setMuted(m) {
 }
 
 export function getTheme() {
-  try { return localStorage.getItem('theme') || 'light'; } catch { return 'light'; }
+  try { return localStorage.getItem('theme') || 'dark'; } catch { return 'dark'; }
 }
 
 export function setTheme(t) {

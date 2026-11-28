@@ -4,6 +4,7 @@ import { api } from '../lib/api.js';
 import { store } from '../lib/store.js';
 import { emptyState } from '../components/ui.js';
 import { feed } from '../components/feed.js';
+import { icon } from '../lib/icons.js';
 
 export default function home(ctx) {
   const following = ctx.key === 'following';
@@ -11,6 +12,11 @@ export default function home(ctx) {
     h('a.feed-tab', { href: '/following', class: following ? 'active' : '' }, 'Following'),
     h('a.feed-tab', { href: '/', class: following ? '' : 'active' }, 'For You'),
     h('a.feed-tab.feed-tab-live', { href: '/live' }, 'LIVE'));
+  // Phone layout: LIVE on the left, search on the right of the top tabs.
+  const corners = [
+    h('a.feed-corner.feed-corner-left', { href: '/live', 'aria-label': 'LIVE' }, icon('live', { size: 26 })),
+    h('a.feed-corner.feed-corner-right', { href: '/search', 'aria-label': 'Search' }, icon('search', { size: 26 })),
+  ];
 
   if (following && !store.me) {
     return {
@@ -28,7 +34,7 @@ export default function home(ctx) {
     : ({ ids }) => api.get(`/videos/feed/foryou?limit=6${vibe ? `&vibe=${vibe}` : ''}&exclude=${ids.slice(-400).join(',')}`);
 
   const el = feed(fetchPage, {
-    header: h('div.feed-header', header, vibeBar),
+    header: h('div.feed-header', corners, header, vibeBar),
     source: following ? 'following' : 'foryou',
     empty: following
       ? emptyState({ iconName: 'users', title: 'No videos from people you follow', text: 'Follow creators to see their latest videos here.', action: h('a.btn.btn-primary', { href: '/explore' }, 'Discover creators') })

@@ -56,6 +56,7 @@ export default async function uploadPage(ctx) {
   let captionsVtt = '';
   const preselectedSound = Number(ctx.query.get('sound')) || null;
   const pending = takePendingUpload();
+  if (pending && pending.filter) filter = pending.filter;
   const remix = pending && pending.remixOf ? { of: pending.remixOf, type: pending.remixType, username: pending.username } : null;
   const replyToId = Number(ctx.query.get('replyTo')) || null;
 
@@ -231,7 +232,8 @@ export default async function uploadPage(ctx) {
       h('div.row.gap.end.wrap', h('button.btn.btn-ghost.btn-lg', { type: 'button', onclick: discard }, 'Discard'), draftBtn, postBtn)));
 
   const heading = remix ? `${remix.type === 'duet' ? 'Duet' : 'Stitch'} with @${remix.username}` : replyTo ? 'Reply with a video' : 'Upload video';
-  const root = h('div.upload-page', h('div.up-card', h('h1', heading), h('p.muted', `Post a video to @${store.me.username}`), contextBanner && !pending ? contextBanner : null, drop, fileInput));
+  const root = h('div.upload-page', h('div.up-card', h('h1', heading), h('p.muted', `Post a video to @${store.me.username}`), contextBanner && !pending ? contextBanner : null, drop,
+    !remix && !replyTo ? h('a.btn.btn-secondary.up-record', { href: '/create' }, icon('camera', { size: 18 }), 'Record with camera') : null, fileInput));
 
   async function pick(f) {
     if (!VIDEO_TYPES.includes(f.type.split(';')[0]) && !/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name)) return toastError(new Error('Unsupported format. Please choose an MP4, WebM or MOV file.'));
@@ -247,6 +249,8 @@ export default async function uploadPage(ctx) {
     frameVideo.addEventListener('loadeddata', () => { slider.value = 0; renderFrame(); }, { once: true });
     fileInfo.textContent = `${f.name} · ${fmtBytes(f.size)} · ${fmtDuration(meta.duration)} · ${meta.width}×${meta.height}`;
     paintTrim();
+    preview.style.filter = filterCss(filter);
+    coverImg.style.filter = filterCss(filter);
     paintFilters();
     if (pending && pending.caption && !caption.value) { caption.value = pending.caption; caption.dispatchEvent(new Event('input')); }
     const card = root.querySelector('.up-card');
